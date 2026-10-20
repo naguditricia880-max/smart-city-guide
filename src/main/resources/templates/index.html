@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Smart City Guide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/}">Smart City Guide</a>
+    <nav>
+        <a th:href="@{/(location='Kampala')}">Kampala</a>
+        <a th:href="@{/(location='Mbale')}">Mbale guide</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/places}">Admin</a>
+        <a sec:authorize="isAnonymous()" th:href="@{/login}">Log in</a>
+        <a sec:authorize="isAnonymous()" th:href="@{/register}">Register</a>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="inline-form">
+            <span sec:authentication="name"></span>
+            <button class="link-button" type="submit">Log out</button>
+        </form>
+    </nav>
+</header>
+<main class="container">
+    <section class="hero">
+        <p class="eyebrow" th:text="${cityName + ', UGANDA'}"></p>
+        <h1 th:text="${mbaleGuide ? 'A city beneath the slopes of Mount Elgon.' : 'Find your next favorite place.'}"></h1>
+        <p th:text="${mbaleGuide ? 'Explore Mbale’s city life, Bamasaaba heritage, Wanale Ridge hikes and Mount Elgon day trips.' : 'Explore Kampala restaurants, hotels, cultural landmarks and places to unwind.'}"></p>
+        <form class="search-form" th:action="@{/}" method="get">
+            <label>
+                <span>Category</span>
+                <select name="category">
+                    <option value="">All places</option>
+                    <option th:each="item : ${categories}" th:value="${item}" th:text="${#strings.capitalize(#strings.toLowerCase(item.name()))}" th:selected="${item == selectedCategory}"></option>
+                </select>
+            </label>
+            <label>
+                <span>City or address</span>
+                <input type="search" name="location" placeholder="e.g. Kampala" th:value="${location}">
+            </label>
+            <button type="submit">Search places</button>
+        </form>
+    </section>
+    <section class="city-guide" th:if="${mbaleGuide}">
+        <div class="city-guide-copy">
+            <p class="eyebrow">MORE THAN A STOP ON THE WAY EAST</p>
+            <h2>Get to know Mbale</h2>
+            <p>Mbale is a commercial and administrative hub in eastern Uganda, set below the Mount Elgon highlands. It works both as a city to explore and as a practical base for nearby nature and culture trips.</p>
+            <p>The city’s identity is closely connected to the Bamasaaba (Bagisu) and Mount Elgon, known locally as Masaba. Imbalu, a living initiation tradition held in even-numbered years, is part of this cultural story; it is a community event, not a scheduled tourist show.</p>
+            <p>Start in town for local cafes, markets and Ugandan food such as malewa (bamboo shoots). Make time for a guided walk on nearby Wanale Ridge, then add Mount Elgon or Sipi Falls as a separate day trip. Sipi Falls is outside Mbale, on the Mount Elgon slopes near Kapchorwa.</p>
+            <div class="city-source-links">
+                <a href="https://www.ugandawildlife.org/national-parks/mount-elgon-national-park/" target="_blank" rel="noopener noreferrer">Mount Elgon National Park (UWA) ↗</a>
+                <a href="https://www.mtelgonhotelandspa.com/wanale-ridge/" target="_blank" rel="noopener noreferrer">Wanale Ridge trip guide ↗</a>
+                <a href="https://www.mtelgonhotelandspa.com/mbale-travel-guide/" target="_blank" rel="noopener noreferrer">Mbale trip-planning guide ↗</a>
+            </div>
+        </div>
+        <figure class="city-guide-photo">
+            <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Drive_through_Mbale_town_IMG_0600_Drive_through_Mbale_town.jpg/960px-Drive_through_Mbale_town_IMG_0600_Drive_through_Mbale_town.jpg"
+                 alt="Street view in Mbale, Uganda" loading="lazy">
+            <figcaption><a href="https://commons.wikimedia.org/wiki/File:Drive_through_Mbale_town_IMG_0600_Drive_through_Mbale_town.jpg" target="_blank" rel="noopener noreferrer">Photo: Babigumira Peter Ahabwe / Wikimedia Commons, CC BY-SA 4.0</a></figcaption>
+        </figure>
+        <div class="city-planning">
+            <h3>Plan a deeper visit</h3>
+            <p><strong>In town:</strong> Walk the central streets, stop for locally grown Arabica coffee and ask about seasonal Bamasaaba dishes.</p>
+            <p><strong>Half or full day:</strong> Wanale Ridge has steep, sometimes slippery community trails, waterfalls and views over Mbale. Arrange a local guide and start early.</p>
+            <p><strong>One or more days:</strong> Mount Elgon National Park offers forest walks and multi-day treks; Sipi Falls is a separate regional excursion. Confirm trail access, guides, transport and current fees before setting out.</p>
+        </div>
+    </section>
+    <section class="results">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow" th:text="${'THE ' + cityName.toUpperCase() + ' DIRECTORY'}"></p>
+                <h2>Places to explore</h2>
+            </div>
+            <span class="result-count" th:text="${places.size()} + ' places'"></span>
+        </div>
+        <p class="price-note">Budget ranges are rough planning estimates in UGX, not live quotes. Confirm prices, opening hours and availability with each venue.</p>
+        <div class="empty-state" th:if="${places.isEmpty()}">
+            <h3>No places found yet</h3>
+            <p>Try another search, or ask an administrator to add places to the directory.</p>
+        </div>
+        <div class="place-grid" th:unless="${places.isEmpty()}">
+            <article class="place-card" th:each="place : ${places}">
+                <img class="place-image" th:if="${place.imageUrl != null and !#strings.isEmpty(place.imageUrl)}"
+                     th:src="${place.imageUrl}" th:alt="${'Photo illustrating ' + place.name}" loading="lazy">
+                <span class="tag" th:text="${#strings.capitalize(#strings.toLowerCase(place.category.name()))}"></span>
+                <h3 th:text="${place.name}"></h3>
+                <p class="place-location" th:text="${place.address + ', ' + place.city}"></p>
+                <p class="price-range" th:if="${place.priceRange != null}" th:text="${place.priceRange}"></p>
+                <p class="place-description" th:text="${place.description}"></p>
+                <a class="website-link" th:if="${place.website != null and !#strings.isEmpty(place.website)}"
+                   th:href="${place.website}" target="_blank" rel="noopener noreferrer">Venue details / directions ↗</a>
+                <a class="image-credit" th:if="${place.imageSourceUrl != null and !#strings.isEmpty(place.imageSourceUrl)}"
+                   th:href="${place.imageSourceUrl}" target="_blank" rel="noopener noreferrer">Photo source &amp; license</a>
+            </article>
+        </div>
+    </section>
+</main>
+<footer><span>Smart City Guide</span><a th:href="@{/api/places}">Explore the API</a></footer>
+</body>
+</html>

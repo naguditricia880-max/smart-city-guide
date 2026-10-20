@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Create account | Smart City Guide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="topbar"><a class="brand" th:href="@{/}">Smart City Guide</a><a th:href="@{/login}">Log in</a></header>
+<main class="auth-wrap">
+    <section class="auth-card">
+        <p class="eyebrow">JOIN THE GUIDE</p>
+        <h1>Create account</h1>
+        <p class="notice error" th:if="${registrationError}" th:text="${registrationError}"></p>
+        <form th:action="@{/register}" th:object="${form}" method="post" class="stack-form">
+            <label>Username<input type="text" th:field="*{username}" autocomplete="username" required minlength="3" maxlength="50"></label>
+            <p class="field-error" th:errors="*{username}"></p>
+            <label>Email<input type="email" th:field="*{email}" autocomplete="email" required maxlength="254"></label>
+            <p class="field-error" th:errors="*{email}"></p>
+            <label>Password<input type="password" th:field="*{password}" autocomplete="new-password" required minlength="8" maxlength="72"></label>
+            <p class="field-error" th:errors="*{password}"></p>
+            <button type="submit">Create account</button>
+        </form>
+        <p class="form-foot">Already registered? <a th:href="@{/login}">Log in</a></p>
+    </section>
+</main>
+</body>
+</html>

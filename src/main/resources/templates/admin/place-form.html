@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Place details | Smart City Guide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="topbar"><a class="brand" th:href="@{/}">Smart City Guide</a><a th:href="@{/admin/places}">Back to places</a></header>
+<main class="auth-wrap">
+    <section class="auth-card wide">
+        <p class="eyebrow">ADMINISTRATION</p>
+        <h1 th:text="${place.id == null ? 'Add a place' : 'Edit place'}"></h1>
+        <form th:action="${place.id == null ? '/admin/places' : '/admin/places/' + place.id}" th:object="${place}" method="post" class="stack-form">
+            <label>Name<input type="text" th:field="*{name}" required maxlength="120"></label>
+            <p class="field-error" th:errors="*{name}"></p>
+            <label>Category
+                <select th:field="*{category}" required>
+                    <option value="">Choose a category</option>
+                    <option th:each="category : ${categories}" th:value="${category}" th:text="${category}"></option>
+                </select>
+            </label>
+            <p class="field-error" th:errors="*{category}"></p>
+            <label>City<input type="text" th:field="*{city}" required maxlength="120"></label>
+            <p class="field-error" th:errors="*{city}"></p>
+            <label>Address<input type="text" th:field="*{address}" required maxlength="200"></label>
+            <p class="field-error" th:errors="*{address}"></p>
+            <label>Description<textarea th:field="*{description}" rows="4" required maxlength="2000"></textarea></label>
+            <p class="field-error" th:errors="*{description}"></p>
+            <label>Website (optional)<input type="url" th:field="*{website}" maxlength="500" placeholder="https://example.com"></label>
+            <p class="field-error" th:errors="*{website}"></p>
+            <label>Price range / budget note (optional)<input type="text" th:field="*{priceRange}" maxlength="120" placeholder="UGX 20,000-50,000 per person (estimate)"></label>
+            <p class="field-error" th:errors="*{priceRange}"></p>
+            <label>Image URL (optional)<input type="url" th:field="*{imageUrl}" maxlength="1000" placeholder="https://..."></label>
+            <p class="field-error" th:errors="*{imageUrl}"></p>
+            <label>Image source / attribution URL (optional)<input type="url" th:field="*{imageSourceUrl}" maxlength="1000" placeholder="https://..."></label>
+            <p class="field-error" th:errors="*{imageSourceUrl}"></p>
+            <button type="submit">Save place</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Log in | Smart City Guide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="topbar"><a class="brand" th:href="@{/}">Smart City Guide</a><a th:href="@{/register}">Create account</a></header>
+<main class="auth-wrap">
+    <section class="auth-card">
+        <p class="eyebrow">WELCOME BACK</p>
+        <h1>Log in</h1>
+        <p class="notice success" th:if="${param.registered}">Account created. You can now log in.</p>
+        <p class="notice error" th:if="${param.error}">The username or password was incorrect.</p>
+        <form th:action="@{/login}" method="post" class="stack-form">
+            <label>Username<input type="text" name="username" autocomplete="username" required></label>
+            <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+            <button type="submit">Log in</button>
+        </form>
+        <p class="form-foot">New here? <a th:href="@{/register}">Create an account</a></p>
+    </section>
+</main>
+</body>
+</html>

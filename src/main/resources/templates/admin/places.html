@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manage places | Smart City Guide</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="topbar"><a class="brand" th:href="@{/}">Smart City Guide</a><nav><a th:href="@{/}">View guide</a><a th:href="@{/admin/places/new}">Add a place</a></nav></header>
+<main class="container admin-main">
+    <p class="eyebrow">ADMINISTRATION</p>
+    <h1>Manage places</h1>
+    <div class="empty-state" th:if="${places.isEmpty()}">No places have been added yet.</div>
+    <div class="admin-list" th:unless="${places.isEmpty()}">
+        <div class="admin-row" th:each="place : ${places}">
+            <div>
+                <strong th:text="${place.name}"></strong>
+                <span th:text="${place.category + ' · ' + place.city}"></span>
+            </div>
+            <div class="row-actions">
+                <a class="button secondary" th:href="@{/admin/places/{id}/edit(id=${place.id})}">Edit</a>
+                <form th:action="@{/admin/places/{id}/delete(id=${place.id})}" method="post">
+                    <button class="button danger" type="submit">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>
